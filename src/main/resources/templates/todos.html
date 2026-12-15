@@ -8,7 +8,9 @@
 </head>
 <body>
     <main class="container">
+        <p class="flash" th:if="${message}" th:text="${message}"></p>
         <h1 class="page-title">やること一覧</h1>
+        <a th:href="@{/todos/new}" class="btn">新規登録</a>
 
         <p th:if="${#lists.isEmpty(todos)}">まだ1件も登録されていません</p>
 
@@ -28,7 +30,7 @@
                     <td th:text="${todo.category}">ジャンル</td>
                     <td th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}">優先度</td>
                     <td th:text="${todo.dueDate}">期限</td>
-                    <td th:text="${todo.completed ? '完了' : '未完了'}">状態</td>
+                    <td th:text="${todo.completed == true ? '完了' : '未完了'}">状態</td>
                 </tr>
             </tbody>
         </table>
