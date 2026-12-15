@@ -10,4 +10,8 @@ public interface TodoMapper {
     List<Todo> findAll();
 
     int insert(Todo todo);
+
+    Todo findById(Long id);
+
+    int update(Todo todo);
 }
