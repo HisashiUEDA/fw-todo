@@ -2,9 +2,14 @@ package com.example.todoapp.api;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 import com.example.todoapp.Todo;
 import com.example.todoapp.TodoService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +52,14 @@ public class TodoApiController {
     }
 
     @PostMapping("/api/todos")
-    public ResponseEntity<TodoDto> createTodo(@RequestBody Todo todo) {
+    public ResponseEntity<?> createTodo(
+            @Valid @RequestBody TodoRequest request,
+            BindingResult bindingResult,
+            HttpServletRequest httpRequest) {
+        if (bindingResult.hasErrors()) {
+            return validationError(bindingResult, httpRequest);
+        }
+        Todo todo = request.toTodo();
         if (todo.getCompleted() == null) {
             todo.setCompleted(false);
         }
@@ -58,11 +70,19 @@ public class TodoApiController {
     }
 
     @PutMapping("/api/todos/{id}")
-    public ResponseEntity<?> updateTodo(@PathVariable Long id, @RequestBody Todo todo) {
+    public ResponseEntity<?> updateTodo(
+            @PathVariable Long id,
+            @Valid @RequestBody TodoRequest request,
+            BindingResult bindingResult,
+            HttpServletRequest httpRequest) {
+        if (bindingResult.hasErrors()) {
+            return validationError(bindingResult, httpRequest);
+        }
         Todo existingTodo = todoService.findById(id);
         if (existingTodo == null) {
             return notFound(id);
         }
+        Todo todo = request.toTodo();
         todo.setId(id);
         todoService.update(todo);
         Todo updatedTodo = todoService.findById(id);
@@ -84,5 +104,21 @@ public class TodoApiController {
                 HttpStatus.NOT_FOUND, "指定されたやることが見つかりません");
         problem.setInstance(URI.create("/api/todos/" + id));
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    private ResponseEntity<ProblemDetail> validationError(
+            BindingResult bindingResult, HttpServletRequest httpRequest) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "入力に誤りがあります");
+        problem.setInstance(URI.create(httpRequest.getRequestURI()));
+        List<Map<String, String>> errors = bindingResult.getFieldErrors().stream()
+                .map(this::toValidationError)
+                .toList();
+        problem.setProperty("errors", errors);
+        return ResponseEntity.badRequest().body(problem);
+    }
+
+    private Map<String, String> toValidationError(FieldError error) {
+        return Map.of("field", error.getField(), "message", error.getDefaultMessage());
     }
 }

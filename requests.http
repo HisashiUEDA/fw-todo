@@ -1,17 +1,17 @@
 GET http://localhost:8080/api/todos?category=就職活動
 ### 1. 1件登録する
-POST http://localhost:8080/api/todos/1
+POST http://localhost:8080/api/todos
 Content-Type: application/json
 
 {
-  "title": "API用の資料を調べる",
+  "title": "",
   "category": "プログラミング",
   "priority": 2,
   "dueDate": "2026-12-31"
 }
 
 ### 2. 1件取得する
-GET http://localhost:8080/api/todos
+GET http://localhost:8080/api/todos/6
 
 ### 3. 1件更新する
 PUT http://localhost:8080/api/todos/1
