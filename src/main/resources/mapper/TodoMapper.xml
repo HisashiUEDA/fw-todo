@@ -4,10 +4,13 @@
     <select id="search" resultType="com.example.todoapp.Todo">
         SELECT id,
                title,
+               detail,
                category,
                priority,
                due_date,
-               completed
+               completed,
+               created_at,
+               updated_at
         FROM todos
         <where>
             <if test="keyword != null and keyword != ''">
@@ -31,14 +34,16 @@
                category,
                priority,
                due_date,
-               completed
+               completed,
+               created_at,
+               updated_at
         FROM todos
         WHERE id = #{id}
     </select>
 
-    <insert id="insert">
-        INSERT INTO todos (title, detail, category, priority, due_date)
-        VALUES (#{title}, #{detail}, #{category}, #{priority}, #{dueDate})
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO todos (title, detail, category, priority, due_date, completed)
+        VALUES (#{title}, #{detail}, #{category}, #{priority}, #{dueDate}, COALESCE(#{completed}, false))
     </insert>
 
     <update id="update">
