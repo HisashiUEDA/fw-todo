@@ -124,6 +124,12 @@ body {
     margin-bottom: 16px;
 }
 
+.calendar-navigation-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
 .calendar-table {
     width: 100%;
     table-layout: fixed;

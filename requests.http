@@ -36,3 +36,72 @@ GET http://localhost:8080/api/holidays
 
 ###
 GET http://localhost:8080/api/todos?from=2026-12-01&to=2026-12-31
+
+### 7. 履歴書の自己PRを見直す
+POST http://localhost:8080/api/todos
+Content-Type: application/json
+
+{
+  "title": "履歴書の自己PRを見直す",
+  "category": "就職活動",
+  "priority": 1,
+  "dueDate": "2026-04-04"
+}
+
+### 8. 志望企業の面接質問を調べる
+POST http://localhost:8080/api/todos
+Content-Type: application/json
+
+{
+  "title": "志望企業の面接質問を調べる",
+  "category": "就職活動",
+  "priority": 2,
+  "dueDate": "2026-04-04"
+}
+
+### 9. 企業説明会で聞く質問を準備する
+POST http://localhost:8080/api/todos
+Content-Type: application/json
+
+{
+  "title": "企業説明会で聞く質問を準備する",
+  "category": "就職活動",
+  "priority": 3,
+  "dueDate": "2026-04-04"
+}
+
+###
+POST http://localhost:8080/mcp
+
+### 7. 窓口と会話を始める
+POST http://localhost:8080/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "requests.http", "version": "1.0" }
+  }
+}
+
+### 8. 道具の一覧をもらう
+POST http://localhost:8080/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: 73800e55-ffb4-4a5f-80a0-2dc460deda94
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} }
+
+### 9. 道具を1つ呼んでみる
+POST http://localhost:8080/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Mcp-Session-Id: 73800e55-ffb4-4a5f-80a0-2dc460deda94
+
+{ "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+  "params": { "name": "list_todos", "arguments": {} } }

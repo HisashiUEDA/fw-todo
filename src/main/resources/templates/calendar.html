@@ -8,10 +8,17 @@
 </head>
 <body>
     <main class="container">
+        <p id="holiday-unavailable" hidden>祝日を取れませんでした</p>
         <h1 class="page-title" th:text="|${year}年${month}月|">年月</h1>
         <nav class="calendar-navigation" aria-label="月の移動">
-            <a class="link" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue})}">前の月</a>
-            <a class="link" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue})}">次の月</a>
+            <div class="calendar-navigation-group">
+                <a class="link" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue})}">前の月</a>
+                <a class="link" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue})}">次の月</a>
+            </div>
+            <div class="calendar-navigation-group">
+                <a class="link" th:href="@{/todos}">表で見る</a>
+                <a class="btn" th:href="@{/todos/new}">新規登録</a>
+            </div>
         </nav>
         <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}">
             <thead>
@@ -45,15 +52,45 @@
             const query = new URLSearchParams({ from: from, to: to });
             const response = await fetch(`/api/todos?${query.toString()}`);
             const todos = await response.json();
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            const holidaysResponse = await fetch(`/api/holidays?${query.toString()}`);
+            const holidays = await holidaysResponse.json();
+            if (holidaysResponse.headers.has("X-Holidays-Unavailable")) {
+                document.querySelector("#holiday-unavailable").hidden = false;
+            }
             const dateCells = document.querySelectorAll(".calendar-day[data-date]");
 
             for (const cell of dateCells) {
-                for (const todo of todos) {
-                    if (todo.dueDate === cell.dataset.date) {
-                        const title = document.createElement("div");
-                        title.textContent = todo.title;
-                        cell.appendChild(title);
+                const date = cell.dataset.date;
+                const dayOfWeek = new Date(`${date}T00:00:00`).getDay();
+                if (dayOfWeek === 0) {
+                    cell.style.backgroundColor = "#fce7f3";
+                } else if (dayOfWeek === 6) {
+                    cell.style.backgroundColor = "#e0f2fe";
+                }
+                if (holidays[date]) {
+                    cell.style.backgroundColor = "#fef3c7";
+                    cell.title = holidays[date];
+                }
+
+                const cellTodos = todos.filter(todo => todo.dueDate === date);
+                const visibleTodos = cellTodos.slice(0, 3);
+                for (const todo of visibleTodos) {
+                    const title = document.createElement("a");
+                    title.className = "link";
+                    title.href = `/todos/${todo.id}/edit`;
+                    title.textContent = todo.title;
+                    if (todo.dueDate < today && !todo.completed) {
+                        title.style.color = "#dc2626";
                     }
+                    cell.appendChild(title);
+                }
+                const remainingCount = cellTodos.length - visibleTodos.length;
+                if (remainingCount > 0) {
+                    const more = document.createElement("div");
+                    more.textContent = `ほか ${remainingCount}件`;
+                    cell.appendChild(more);
                 }
             }
         }
