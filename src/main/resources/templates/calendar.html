@@ -37,5 +37,28 @@
             </tbody>
         </table>
     </main>
+    <script>
+        async function showTodosInCalendar() {
+            const calendar = document.querySelector(".calendar-table");
+            const from = calendar.dataset.from;
+            const to = calendar.dataset.to;
+            const query = new URLSearchParams({ from: from, to: to });
+            const response = await fetch(`/api/todos?${query.toString()}`);
+            const todos = await response.json();
+            const dateCells = document.querySelectorAll(".calendar-day[data-date]");
+
+            for (const cell of dateCells) {
+                for (const todo of todos) {
+                    if (todo.dueDate === cell.dataset.date) {
+                        const title = document.createElement("div");
+                        title.textContent = todo.title;
+                        cell.appendChild(title);
+                    }
+                }
+            }
+        }
+
+        showTodosInCalendar();
+    </script>
 </body>
 </html>
