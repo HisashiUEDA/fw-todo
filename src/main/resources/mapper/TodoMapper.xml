@@ -10,6 +10,7 @@
                due_date,
                completed,
                completed_at,
+               deleted_at,
                created_at,
                updated_at
         FROM todos
@@ -20,7 +21,7 @@
             <if test="category != null and category != ''">
                 AND category = #{category}
             </if>
-            <if test="includeCompleted != null and includeCompleted == false">
+            <if test="includeCompleted != null and includeCompleted == false and !trash">
                 AND completed = false
             </if>
             <if test="from != null">
@@ -29,6 +30,10 @@
             <if test="to != null">
                 AND due_date &lt;= #{to}
             </if>
+            <choose>
+                <when test="trash">AND deleted_at IS NOT NULL</when>
+                <otherwise>AND deleted_at IS NULL</otherwise>
+            </choose>
         </where>
         ORDER BY due_date
         <choose>
@@ -51,9 +56,13 @@
             <if test="category != null and category != ''">
                 AND category = #{category}
             </if>
-            <if test="includeCompleted == false">
+            <if test="includeCompleted == false and !trash">
                 AND completed = false
             </if>
+            <choose>
+                <when test="trash">AND deleted_at IS NOT NULL</when>
+                <otherwise>AND deleted_at IS NULL</otherwise>
+            </choose>
         </where>
     </select>
 
@@ -66,15 +75,34 @@
                due_date,
                completed,
                completed_at,
+               deleted_at,
                created_at,
                updated_at
         FROM todos
         WHERE id = #{id}
+          AND deleted_at IS NULL
+    </select>
+
+    <select id="findDeletedById" resultType="com.example.todoapp.Todo">
+        SELECT id,
+               title,
+               detail,
+               category,
+               priority,
+               due_date,
+               completed,
+               completed_at,
+               deleted_at,
+               created_at,
+               updated_at
+        FROM todos
+        WHERE id = #{id}
+          AND deleted_at IS NOT NULL
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO todos (title, detail, category, priority, due_date, completed, completed_at)
-        VALUES (#{title}, #{detail}, #{category}, #{priority}, #{dueDate}, COALESCE(#{completed}, false), NULL)
+        INSERT INTO todos (title, detail, category, priority, due_date, completed, completed_at, deleted_at)
+        VALUES (#{title}, #{detail}, #{category}, #{priority}, #{dueDate}, COALESCE(#{completed}, false), NULL, NULL)
     </insert>
 
     <update id="update">
@@ -87,10 +115,20 @@
             completed = #{completed},
             completed_at = #{completedAt}
         WHERE id = #{id}
+          AND deleted_at IS NULL
     </update>
 
-    <delete id="deleteById">
-        DELETE FROM todos
+    <update id="deleteById">
+        UPDATE todos
+        SET deleted_at = CURRENT_TIMESTAMP
         WHERE id = #{id}
-    </delete>
+          AND deleted_at IS NULL
+    </update>
+
+    <update id="restoreById">
+        UPDATE todos
+        SET deleted_at = NULL
+        WHERE id = #{id}
+          AND deleted_at IS NOT NULL
+    </update>
 </mapper>

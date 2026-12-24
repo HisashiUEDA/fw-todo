@@ -23,23 +23,27 @@ public class TodoService {
 
     public List<Todo> search(
             String keyword, String category, String order, LocalDate from, LocalDate to) {
-        return todoMapper.search(keyword, category, order, from, to, null, null, null);
+        return todoMapper.search(keyword, category, order, from, to, null, null, null, false);
     }
 
     public List<Todo> searchForList(
             String keyword, String category, String order, boolean includeCompleted,
-            int page, int pageSize) {
+            boolean trash, int page, int pageSize) {
         int offset = (page - 1) * pageSize;
         return todoMapper.search(
-                keyword, category, order, null, null, includeCompleted, pageSize, offset);
+                keyword, category, order, null, null, includeCompleted, pageSize, offset, trash);
     }
 
-    public int countForList(String keyword, String category, boolean includeCompleted) {
-        return todoMapper.countForList(keyword, category, includeCompleted);
+    public int countForList(String keyword, String category, boolean includeCompleted, boolean trash) {
+        return todoMapper.countForList(keyword, category, includeCompleted, trash);
     }
 
     public Todo findById(Long id) {
         return todoMapper.findById(id);
+    }
+
+    public Todo findDeletedById(Long id) {
+        return todoMapper.findDeletedById(id);
     }
 
     public int create(Todo todo) {
@@ -73,6 +77,12 @@ public class TodoService {
     public int delete(Long id) {
         int result = todoMapper.deleteById(id);
         log.info("削除 id={}", id);
+        return result;
+    }
+
+    public int restore(Long id) {
+        int result = todoMapper.restoreById(id);
+        log.info("復元 id={}", id);
         return result;
     }
 }

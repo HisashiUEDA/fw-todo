@@ -32,22 +32,25 @@ public class HomeController {
             @RequestParam(name = "order", defaultValue = "asc") String order,
             @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
             @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "trash", defaultValue = "0") int trashFlag,
             Model model) {
+        boolean trash = trashFlag == 1;
         if (!"desc".equals(order)) {
             order = "asc";
         }
         int pageSize = 10;
-        int totalCount = todoService.countForList(keyword, category, showCompleted);
+        int totalCount = todoService.countForList(keyword, category, showCompleted, trash);
         int totalPages = Math.max(1, (int) Math.ceil(totalCount / (double) pageSize));
         page = Math.min(Math.max(page, 1), totalPages);
         model.addAttribute("todos", todoService.searchForList(
-                keyword, category, order, showCompleted, page, pageSize));
+                keyword, category, order, showCompleted, trash, page, pageSize));
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", order);
         model.addAttribute("showCompleted", showCompleted);
         model.addAttribute("page", page);
         model.addAttribute("totalPages", totalPages);
+        model.addAttribute("trash", trash);
         return "todos";
     }
 
@@ -128,5 +131,14 @@ public class HomeController {
         todoService.delete(id);
         redirectAttributes.addFlashAttribute("message", "削除しました");
         return "redirect:/todos";
+    }
+
+    @PostMapping("/todos/{id}/restore")
+    public String restoreTodo(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        if (todoService.findDeletedById(id) != null) {
+            todoService.restore(id);
+            redirectAttributes.addFlashAttribute("message", "戻しました");
+        }
+        return "redirect:/todos?trash=1";
     }
 }
