@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>編集内容の確認</title>
+    <title th:text="#{title.editConfirm}">編集内容の確認</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <main class="container">
-        <h1 class="page-title">編集内容の確認</h1>
+        <h1 class="page-title" th:text="#{form.editConfirm}">編集内容の確認</h1>
 
-        <p class="confirm-value">やること：<span th:text="${#strings.isEmpty(todo.title) ? '（入力なし）' : todo.title}">やること</span></p>
-        <p class="confirm-value">メモ：<span th:text="${#strings.isEmpty(todo.detail) ? '（入力なし）' : todo.detail}">メモ</span></p>
-        <p class="confirm-value">ジャンル：<span th:text="${#strings.isEmpty(todo.category) ? '（入力なし）' : todo.category}">ジャンル</span></p>
-        <p class="confirm-value">優先度：<span th:text="${todo.priority == null ? '（入力なし）' : (todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : (todo.priority == 3 ? '低' : '（入力なし）')))}">優先度</span></p>
-        <p class="confirm-value">期限：<span th:text="${todo.dueDate == null ? '（入力なし）' : todo.dueDate}">期限</span></p>
-        <p class="confirm-value">完了：<span th:text="${todo.completed == null ? '（入力なし）' : (todo.completed ? '完了' : '未完了')}">完了</span></p>
+        <p class="confirm-value"><span th:text="|#{app.todo}：|">やること：</span><span th:text="${#strings.isEmpty(todo.title) ? #messages.msg('form.empty') : @todoTextTranslator.translate(todo.title, #locale)}">やること</span></p>
+        <p class="confirm-value"><span th:text="|#{form.detail}：|">メモ：</span><span th:text="${#strings.isEmpty(todo.detail) ? #messages.msg('form.empty') : @todoTextTranslator.translate(todo.detail, #locale)}">メモ</span></p>
+        <p class="confirm-value"><span th:text="|#{app.category}：|">ジャンル：</span><span th:text="${#strings.isEmpty(todo.category) ? #messages.msg('form.empty') : (todo.category == 'デザイン' ? #messages.msg('category.design') : (todo.category == 'マーケティング' ? #messages.msg('category.marketing') : (todo.category == 'プログラミング' ? #messages.msg('category.programming') : (todo.category == '資格' ? #messages.msg('category.certificate') : #messages.msg('category.jobsearch')))))}">ジャンル</span></p>
+        <p class="confirm-value"><span th:text="|#{app.priority}：|">優先度：</span><span th:text="${todo.priority == null ? #messages.msg('form.empty') : (todo.priority == 1 ? #messages.msg('app.high') : (todo.priority == 2 ? #messages.msg('app.medium') : (todo.priority == 3 ? #messages.msg('app.low') : #messages.msg('form.empty')))}">優先度</span></p>
+        <p class="confirm-value"><span th:text="|#{app.dueDate}：|">期限：</span><span th:text="${todo.dueDate == null ? #messages.msg('form.empty') : todo.dueDate}">期限</span></p>
+        <p class="confirm-value"><span th:text="|#{form.done}：|">完了：</span><span th:text="${todo.completed == null ? #messages.msg('form.empty') : (todo.completed ? #messages.msg('app.completed') : #messages.msg('app.incomplete'))}">完了</span></p>
 
         <div class="confirm-actions">
             <form th:action="@{/todos/{id}(id=${id})}" th:object="${todo}" method="post">
@@ -25,7 +25,7 @@
                 <input type="hidden" name="priority" th:value="*{priority}">
                 <input type="hidden" name="dueDate" th:value="*{dueDate}">
                 <input type="hidden" name="completed" th:value="*{completed}">
-                <button class="btn" type="submit">保存する</button>
+                <button class="btn" type="submit" th:text="#{form.save}">保存する</button>
             </form>
             <form th:action="@{/todos/{id}/edit(id=${id})}" th:object="${todo}" method="post">
                 <input type="hidden" name="title" th:value="*{title}">
@@ -34,7 +34,7 @@
                 <input type="hidden" name="priority" th:value="*{priority}">
                 <input type="hidden" name="dueDate" th:value="*{dueDate}">
                 <input type="hidden" name="completed" th:value="*{completed}">
-                <button class="btn sub" type="submit">書き直す</button>
+                <button class="btn sub" type="submit" th:text="#{form.rewrite}">書き直す</button>
             </form>
         </div>
     </main>

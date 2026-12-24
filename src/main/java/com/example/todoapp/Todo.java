@@ -14,17 +14,17 @@ public class Todo {
 
     private Long id;
 
-    @NotBlank(message = "やることを入力してください")
-    @Size(max = 255, message = "やることは255文字以内で入力してください")
+    @NotBlank(message = "{error.title.required}")
+    @Size(max = 255, message = "{error.title.size}")
     private String title;
 
-    @Size(max = 255, message = "メモは255文字以内で入力してください")
+    @Size(max = 255, message = "{error.detail.size}")
     private String detail;
 
-    @NotBlank(message = "ジャンルを選んでください")
+    @NotBlank(message = "{error.category.required}")
     private String category;
 
-    @NotNull(message = "優先度を選んでください")
+    @NotNull(message = "{error.priority.required}")
     private Integer priority;
 
     private LocalDate dueDate;

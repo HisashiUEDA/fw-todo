@@ -3,7 +3,9 @@ package com.example.todoapp.mcp;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import com.example.todoapp.Todo;
 import com.example.todoapp.TodoService;
@@ -36,6 +38,34 @@ public class TodoTools {
                 .stream()
                 .map(TodoDto::from)
                 .toList();
+    }
+
+    @McpTool(name = "summarize_week", description = "指定期間のやることを一覧ではなく集計して、合計件数・ジャンル別件数・未完了で期限が過ぎた件数を返す")
+    public TodoSummary summarizeWeek(
+            @McpToolParam(required = false) String from,
+            @McpToolParam(required = false) String to) {
+        LocalDate fromDate = from == null ? null : LocalDate.parse(from);
+        LocalDate toDate = to == null ? null : LocalDate.parse(to);
+        List<Todo> todos = todoService.search(null, null, "asc", fromDate, toDate);
+
+        Map<String, Integer> categoryCounts = new TreeMap<>();
+        int overdueCount = 0;
+        LocalDate today = LocalDate.now();
+        for (Todo todo : todos) {
+            categoryCounts.merge(todo.getCategory(), 1, Integer::sum);
+            if (!Boolean.TRUE.equals(todo.getCompleted())
+                    && todo.getDueDate() != null
+                    && todo.getDueDate().isBefore(today)) {
+                overdueCount++;
+            }
+        }
+        return new TodoSummary(todos.size(), categoryCounts, overdueCount);
+    }
+
+    public record TodoSummary(
+            int totalCount,
+            Map<String, Integer> categoryCounts,
+            int overdueCount) {
     }
 
     @McpTool(name = "get_todo", description = "やることを1件返す")

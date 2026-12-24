@@ -76,7 +76,7 @@ public class HomeController {
     @PostMapping("/todos")
     public String createTodo(@ModelAttribute("todo") Todo todo, RedirectAttributes redirectAttributes) {
         todoService.create(todo);
-        redirectAttributes.addFlashAttribute("message", "登録しました");
+        redirectAttributes.addFlashAttribute("message", "message.created");
         return "redirect:/todos";
     }
 
@@ -84,7 +84,7 @@ public class HomeController {
     public String editTodo(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
         Todo todo = todoService.findById(id);
         if (todo == null) {
-            redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
+            redirectAttributes.addFlashAttribute("message", "message.notFound");
             return "redirect:/todos";
         }
         model.addAttribute("todo", todo);
@@ -111,7 +111,7 @@ public class HomeController {
     public String updateTodo(@PathVariable("id") Long id, @ModelAttribute("todo") Todo todo, RedirectAttributes redirectAttributes) {
         todo.setId(id);
         todoService.update(todo);
-        redirectAttributes.addFlashAttribute("message", "保存しました");
+        redirectAttributes.addFlashAttribute("message", "message.saved");
         return "redirect:/todos";
     }
 
@@ -119,7 +119,7 @@ public class HomeController {
     public String confirmDelete(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttributes) {
         Todo todo = todoService.findById(id);
         if (todo == null) {
-            redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
+            redirectAttributes.addFlashAttribute("message", "message.notFound");
             return "redirect:/todos";
         }
         model.addAttribute("todo", todo);
@@ -129,7 +129,7 @@ public class HomeController {
     @PostMapping("/todos/{id}/delete")
     public String deleteTodo(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         todoService.delete(id);
-        redirectAttributes.addFlashAttribute("message", "削除しました");
+        redirectAttributes.addFlashAttribute("message", "message.deleted");
         return "redirect:/todos";
     }
 
@@ -137,7 +137,7 @@ public class HomeController {
     public String restoreTodo(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         if (todoService.findDeletedById(id) != null) {
             todoService.restore(id);
-            redirectAttributes.addFlashAttribute("message", "戻しました");
+            redirectAttributes.addFlashAttribute("message", "message.restored");
         }
         return "redirect:/todos?trash=1";
     }

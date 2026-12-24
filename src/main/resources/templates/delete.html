@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>削除の確認</title>
+    <title th:text="#{title.delete}">削除の確認</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <main class="container">
-        <h1 class="page-title">このやることを削除しますか？</h1>
-        <p class="confirm-value">やること：<span th:text="${todo.title}">やること</span></p>
-        <p class="confirm-value">ジャンル：<span th:text="${todo.category}">ジャンル</span></p>
-        <p class="confirm-value">期限：<span th:text="${todo.dueDate}">期限</span></p>
+        <h1 class="page-title" th:text="#{form.deleteQuestion}">このやることを削除しますか？</h1>
+        <p class="confirm-value"><span th:text="|#{app.todo}：|">やること：</span><span th:text="${@todoTextTranslator.translate(todo.title, #locale)}">やること</span></p>
+        <p class="confirm-value"><span th:text="|#{app.category}：|">ジャンル：</span><span th:text="${todo.category == 'デザイン' ? #messages.msg('category.design') : (todo.category == 'マーケティング' ? #messages.msg('category.marketing') : (todo.category == 'プログラミング' ? #messages.msg('category.programming') : (todo.category == '資格' ? #messages.msg('category.certificate') : #messages.msg('category.jobsearch')))}">ジャンル</span></p>
+        <p class="confirm-value"><span th:text="|#{app.dueDate}：|">期限：</span><span th:text="${todo.dueDate}">期限</span></p>
         <div class="confirm-actions">
             <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post">
-                <button class="btn" type="submit">消す</button>
+                <button class="btn" type="submit" th:text="#{form.erase}">消す</button>
             </form>
-            <a class="btn sub" th:href="@{/todos}">やめる</a>
+            <a class="btn sub" th:href="@{/todos}" th:text="#{form.cancel}">やめる</a>
         </div>
     </main>
 </body>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,7 @@
 <body>
     <main class="container">
         <h1 class="page-title" th:text="${title}">見出し</h1>
-        <p>ここでタスクを確認できます。</p>
+        <p th:text="#{index.body}">ここでタスクを確認できます。</p>
     </main>
 </body>
 </html>

@@ -1,82 +1,92 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>やること一覧</title>
+    <title th:text="${trash ? #messages.msg('title.trash') : #messages.msg('title.list')}">やること一覧</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <main class="container">
-        <p class="flash" th:if="${message}" th:text="${message}"></p>
-        <h1 class="page-title" th:text="${trash ? '削除したもの' : 'やること一覧'}">やること一覧</h1>
-        <a th:if="${!trash}" th:href="@{/todos/new}" class="btn">新規登録</a>
-        <a th:if="${!trash}" th:href="@{/calendar}" class="btn sub">カレンダーで見る</a>
-        <a th:if="${!trash}" th:href="@{/todos(trash=1)}" class="btn sub">削除したものを見る</a>
-        <a th:if="${trash}" th:href="@{/todos}" class="btn sub">一覧に戻る</a>
+        <div class="language-buttons" th:attr="aria-label=#{app.language}">
+            <a class="btn sub" lang="ja" th:href="@{/todos(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${page},trash=${trash ? 1 : 0},lang='ja')}">日本語</a>
+            <a class="btn sub" lang="en" th:href="@{/todos(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${page},trash=${trash ? 1 : 0},lang='en')}">English</a>
+            <a class="btn sub" lang="es" th:href="@{/todos(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${page},trash=${trash ? 1 : 0},lang='es')}">Español</a>
+            <a class="btn sub" lang="fr" th:href="@{/todos(keyword=${keyword},category=${category},order=${order},showCompleted=${showCompleted},page=${page},trash=${trash ? 1 : 0},lang='fr')}">Français</a>
+        </div>
+        <p class="flash" th:if="${message}" th:text="#{${message}}"></p>
+        <h1 class="page-title" th:text="${trash ? #messages.msg('app.deleted') : #messages.msg('app.title')}">やること一覧</h1>
+        <a th:if="${!trash}" th:href="@{/todos/new}" class="btn" th:text="#{app.new}">新規登録</a>
+        <a th:if="${!trash}" th:href="@{/calendar}" class="btn sub" th:text="#{app.calendar}">カレンダーで見る</a>
+        <a th:if="${!trash}" th:href="@{/todos(trash=1)}" class="btn sub" th:text="#{app.trash}">削除したものを見る</a>
+        <a th:if="${trash}" th:href="@{/todos}" class="btn sub" th:text="#{app.back}">一覧に戻る</a>
         <a class="btn sub"
-            th:href="@{/api/todos.csv(keyword=${keyword}, category=${category}, order=${order}, showCompleted=${showCompleted}, trash=${trash ? 1 : 0})}">CSVを書き出す</a>
+            th:href="@{/api/todos.csv(keyword=${keyword}, category=${category}, order=${order}, showCompleted=${showCompleted}, trash=${trash ? 1 : 0})}" th:text="#{app.csv}">CSVを書き出す</a>
 
         <form class="search-bar" th:action="@{/todos}" method="get">
             <div>
-                <label class="form-label" for="keyword">やること</label>
+                <label class="form-label" for="keyword" th:text="#{app.todo}">やること</label>
                 <input class="form-input" type="text" id="keyword" name="keyword" th:value="${keyword}">
             </div>
             <div>
-                <label class="form-label" for="category">ジャンル</label>
+                <label class="form-label" for="category" th:text="#{app.category}">ジャンル</label>
                 <select class="form-input" id="category" name="category">
-                    <option value="" th:selected="${category == null or category == ''}">すべて</option>
-                    <option value="デザイン" th:selected="${category == 'デザイン'}">デザイン</option>
-                    <option value="マーケティング" th:selected="${category == 'マーケティング'}">マーケティング</option>
-                    <option value="プログラミング" th:selected="${category == 'プログラミング'}">プログラミング</option>
-                    <option value="資格" th:selected="${category == '資格'}">資格</option>
-                    <option value="就職活動" th:selected="${category == '就職活動'}">就職活動</option>
+                    <option value="" th:selected="${category == null or category == ''}" th:text="#{app.all}">すべて</option>
+                    <option value="デザイン" th:selected="${category == 'デザイン'}" th:text="#{category.design}">デザイン</option>
+                    <option value="マーケティング" th:selected="${category == 'マーケティング'}" th:text="#{category.marketing}">マーケティング</option>
+                    <option value="プログラミング" th:selected="${category == 'プログラミング'}" th:text="#{category.programming}">プログラミング</option>
+                    <option value="資格" th:selected="${category == '資格'}" th:text="#{category.certificate}">資格</option>
+                    <option value="就職活動" th:selected="${category == '就職活動'}" th:text="#{category.jobsearch}">就職活動</option>
                 </select>
             </div>
             <label class="form-label">
                 <input type="checkbox" name="showCompleted" value="true" th:checked="${showCompleted}">
-                完了したものも表示する
+                <span th:text="#{app.showCompleted}">完了したものも表示する</span>
             </label>
             <input type="hidden" name="order" th:value="${order}">
             <input type="hidden" name="trash" th:value="${trash ? 1 : 0}">
-            <button class="btn" type="submit">絞り込む</button>
+            <button class="btn" type="submit" th:text="#{app.filter}">絞り込む</button>
         </form>
         <p>
-            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='asc', showCompleted=${showCompleted}, trash=${trash ? 1 : 0})}">期限が近い順</a>
-            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='desc', showCompleted=${showCompleted}, trash=${trash ? 1 : 0})}">期限が遠い順</a>
+            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='asc', showCompleted=${showCompleted}, trash=${trash ? 1 : 0})}" th:text="#{app.orderSoon}">期限が近い順</a>
+            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='desc', showCompleted=${showCompleted}, trash=${trash ? 1 : 0})}" th:text="#{app.orderLate}">期限が遠い順</a>
         </p>
 
-        <p th:if="${#lists.isEmpty(todos)}" th:text="${trash ? '削除したものはありません' : 'まだ1件も登録されていません'}">まだ1件も登録されていません</p>
+        <p th:if="${#lists.isEmpty(todos)}" th:text="${trash ? #messages.msg('app.emptyTrash') : #messages.msg('app.emptyTodos')}">まだ1件も登録されていません</p>
 
         <table class="todo-table" th:unless="${#lists.isEmpty(todos)}">
             <thead>
                 <tr>
-                    <th>やること</th>
-                    <th>ジャンル</th>
-                    <th>優先度</th>
-                    <th>期限</th>
-                    <th>状態</th>
-                    <th>操作</th>
+                    <th th:text="#{app.todo}">やること</th>
+                    <th th:text="#{app.category}">ジャンル</th>
+                    <th th:text="#{app.priority}">優先度</th>
+                    <th th:text="#{app.dueDate}">期限</th>
+                    <th th:text="#{app.status}">状態</th>
+                    <th th:text="#{app.actions}">操作</th>
                 </tr>
             </thead>
             <tbody>
                 <tr th:each="todo : ${todos}"
                     th:classappend="${todo.dueDate != null and todo.dueDate.isBefore(T(java.time.LocalDate).now()) and !todo.completed} ? ' overdue'">
-                    <td th:text="${todo.title}">やること</td>
-                    <td th:text="${todo.category}">ジャンル</td>
                     <td>
-                        <span th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}">優先度</span>
-                        <span class="priority-marker" th:if="${todo.priority == 1}" aria-label="最優先">★</span>
+                        <span th:text="${@todoTextTranslator.translate(todo.title, #locale)}">やること</span>
+                        <br th:if="${!#strings.isEmpty(todo.detail)}">
+                        <small th:if="${!#strings.isEmpty(todo.detail)}" th:text="${@todoTextTranslator.translate(todo.detail, #locale)}">メモ</small>
+                    </td>
+                    <td th:text="${todo.category == 'デザイン' ? #messages.msg('category.design') : (todo.category == 'マーケティング' ? #messages.msg('category.marketing') : (todo.category == 'プログラミング' ? #messages.msg('category.programming') : (todo.category == '資格' ? #messages.msg('category.certificate') : (todo.category == '就職活動' ? #messages.msg('category.jobsearch') : todo.category))))}">ジャンル</td>
+                    <td>
+                        <span th:text="${todo.priority == 1 ? #messages.msg('app.high') : (todo.priority == 2 ? #messages.msg('app.medium') : #messages.msg('app.low'))}">優先度</span>
+                        <span class="priority-marker" th:if="${todo.priority == 1}" th:attr="aria-label=#{app.topPriority}">★</span>
                     </td>
                     <td th:text="${todo.dueDate}">期限</td>
-                    <td th:text="${todo.completed == true ? (todo.completedAt == null ? '完了' : '完了 ' + todo.completedAt.toLocalDate()) : '未完了'}">状態</td>
+                    <td th:text="${todo.completed == true ? (#messages.msg('app.completed') + (todo.completedAt == null ? '' : ' ' + todo.completedAt.toLocalDate())) : #messages.msg('app.incomplete')}">状態</td>
                     <td>
                         <form th:if="${trash}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
-                            <button class="btn sub" type="submit">戻す</button>
+                            <button class="btn sub" type="submit" th:text="#{app.restore}">戻す</button>
                         </form>
                         <div th:unless="${trash}">
-                            <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
-                            <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a>
+                            <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}" th:text="#{app.edit}">編集</a>
+                            <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}" th:text="#{app.delete}">削除</a>
                             <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
                                 <input type="hidden" name="keyword" th:value="${keyword}">
                                 <input type="hidden" name="category" th:value="${category}">
@@ -85,14 +95,14 @@
                                 <input type="hidden" name="page" th:value="${page}">
                                 <input type="hidden" name="trash" th:value="${trash ? 1 : 0}">
                                 <button class="btn sub" type="submit"
-                                    th:text="${todo.pinned ? '★ 印を外す' : '☆ 印を付ける'}">☆ 印を付ける</button>
+                                    th:text="${todo.pinned ? #messages.msg('app.unpin') : #messages.msg('app.pin')}">☆ 印を付ける</button>
                             </form>
                         </div>
                     </td>
                 </tr>
             </tbody>
         </table>
-        <nav aria-label="ページ移動">
+        <nav th:attr="aria-label=#{app.pages}">
             <a class="link" th:each="pageNumber : ${#numbers.sequence(1, totalPages)}"
                 th:href="@{/todos(keyword=${keyword}, category=${category}, order=${order}, showCompleted=${showCompleted}, trash=${trash ? 1 : 0}, page=${pageNumber})}"
                 th:attr="aria-current=${pageNumber == page ? 'page' : null}"

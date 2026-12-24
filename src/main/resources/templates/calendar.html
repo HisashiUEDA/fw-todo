@@ -1,35 +1,35 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>カレンダー</title>
+    <title th:text="#{title.calendar}">カレンダー</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <main class="container">
-        <p id="holiday-unavailable" hidden>祝日を取れませんでした</p>
-        <h1 class="page-title" th:text="|${year}年${month}月|">年月</h1>
-        <nav class="calendar-navigation" aria-label="月の移動">
+        <p id="holiday-unavailable" hidden th:text="#{calendar.holidayUnavailable}">祝日を取れませんでした</p>
+        <h1 class="page-title" th:text="#{calendar.month(${year}, ${month})}">年月</h1>
+        <nav class="calendar-navigation" th:attr="aria-label=#{calendar.title}">
             <div class="calendar-navigation-group">
-                <a class="link" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue})}">前の月</a>
-                <a class="link" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue})}">次の月</a>
+                <a class="link" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue})}" th:text="#{calendar.prev}">前の月</a>
+                <a class="link" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue})}" th:text="#{calendar.next}">次の月</a>
             </div>
             <div class="calendar-navigation-group">
-                <a class="link" th:href="@{/todos}">表で見る</a>
-                <a class="btn" th:href="@{/todos/new}">新規登録</a>
+                <a class="link" th:href="@{/todos}" th:text="#{calendar.table}">表で見る</a>
+                <a class="btn" th:href="@{/todos/new}" th:text="#{app.new}">新規登録</a>
             </div>
         </nav>
-        <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}">
+        <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}, data-more=#{calendar.more}, data-max=#{calendar.max}, data-min=#{calendar.min}">
             <thead>
                 <tr>
-                    <th scope="col">日</th>
-                    <th scope="col">月</th>
-                    <th scope="col">火</th>
-                    <th scope="col">水</th>
-                    <th scope="col">木</th>
-                    <th scope="col">金</th>
-                    <th scope="col">土</th>
+                    <th scope="col" th:text="#{calendar.sun}">日</th>
+                    <th scope="col" th:text="#{calendar.mon}">月</th>
+                    <th scope="col" th:text="#{calendar.tue}">火</th>
+                    <th scope="col" th:text="#{calendar.wed}">水</th>
+                    <th scope="col" th:text="#{calendar.thu}">木</th>
+                    <th scope="col" th:text="#{calendar.fri}">金</th>
+                    <th scope="col" th:text="#{calendar.sat}">土</th>
                 </tr>
             </thead>
             <tbody>
@@ -89,7 +89,7 @@
                 const remainingCount = cellTodos.length - visibleTodos.length;
                 if (remainingCount > 0) {
                     const more = document.createElement("div");
-                    more.textContent = `ほか ${remainingCount}件`;
+                    more.textContent = calendar.dataset.more.replace("{0}", remainingCount);
                     cell.appendChild(more);
                 }
             }
@@ -105,10 +105,10 @@
                     if (weather) {
                         const temperatures = [];
                         if (Number.isFinite(weather.maxTemperature)) {
-                            temperatures.push(`最高 ${Math.round(weather.maxTemperature)}℃`);
+                            temperatures.push(`${calendar.dataset.max} ${Math.round(weather.maxTemperature)}℃`);
                         }
                         if (Number.isFinite(weather.minTemperature)) {
-                            temperatures.push(`最低 ${Math.round(weather.minTemperature)}℃`);
+                            temperatures.push(`${calendar.dataset.min} ${Math.round(weather.minTemperature)}℃`);
                         }
                         const weatherLabel = document.createElement("div");
                         weatherLabel.textContent = [weather.description, ...temperatures].join(" ");
