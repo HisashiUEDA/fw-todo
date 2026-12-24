@@ -31,15 +31,23 @@ public class HomeController {
             @RequestParam(name = "category", defaultValue = "") String category,
             @RequestParam(name = "order", defaultValue = "asc") String order,
             @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
+            @RequestParam(name = "page", defaultValue = "1") int page,
             Model model) {
         if (!"desc".equals(order)) {
             order = "asc";
         }
-        model.addAttribute("todos", todoService.searchForList(keyword, category, order, showCompleted));
+        int pageSize = 10;
+        int totalCount = todoService.countForList(keyword, category, showCompleted);
+        int totalPages = Math.max(1, (int) Math.ceil(totalCount / (double) pageSize));
+        page = Math.min(Math.max(page, 1), totalPages);
+        model.addAttribute("todos", todoService.searchForList(
+                keyword, category, order, showCompleted, page, pageSize));
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", order);
         model.addAttribute("showCompleted", showCompleted);
+        model.addAttribute("page", page);
+        model.addAttribute("totalPages", totalPages);
         return "todos";
     }
 

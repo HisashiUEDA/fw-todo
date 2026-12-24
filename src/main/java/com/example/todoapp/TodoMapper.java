@@ -15,7 +15,14 @@ public interface TodoMapper {
             @Param("order") String order,
             @Param("from") LocalDate from,
             @Param("to") LocalDate to,
-            @Param("includeCompleted") Boolean includeCompleted);
+            @Param("includeCompleted") Boolean includeCompleted,
+            @Param("limit") Integer limit,
+            @Param("offset") Integer offset);
+
+    int countForList(
+            @Param("keyword") String keyword,
+            @Param("category") String category,
+            @Param("includeCompleted") boolean includeCompleted);
 
     int insert(Todo todo);
 
