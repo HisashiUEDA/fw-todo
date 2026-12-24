@@ -1,6 +1,7 @@
 package com.example.todoapp;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
@@ -42,12 +43,28 @@ public class TodoService {
     }
 
     public int create(Todo todo) {
+        todo.setCompletedAt(null);
         int result = todoMapper.insert(todo);
         log.info("登録 id={}", todo.getId());
         return result;
     }
 
     public int update(Todo todo) {
+        Todo existing = todoMapper.findById(todo.getId());
+        if (existing != null) {
+            boolean wasCompleted = Boolean.TRUE.equals(existing.getCompleted());
+            boolean willBeCompleted = todo.getCompleted() == null
+                    ? wasCompleted
+                    : Boolean.TRUE.equals(todo.getCompleted());
+            todo.setCompleted(willBeCompleted);
+            if (!wasCompleted && willBeCompleted) {
+                todo.setCompletedAt(LocalDateTime.now());
+            } else if (wasCompleted && !willBeCompleted) {
+                todo.setCompletedAt(null);
+            } else {
+                todo.setCompletedAt(existing.getCompletedAt());
+            }
+        }
         int result = todoMapper.update(todo);
         log.info("編集 id={}", todo.getId());
         return result;

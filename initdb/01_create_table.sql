@@ -6,8 +6,30 @@ CREATE TABLE todos (
     priority INT NOT NULL DEFAULT 2,
     due_date DATE NULL,
     completed BOOLEAN NOT NULL DEFAULT FALSE,
+    completed_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id)
 ) DEFAULT CHARACTER SET utf8mb4;
+
+INSERT INTO todos (
+    id,
+    title,
+    detail,
+    category,
+    priority,
+    due_date,
+    completed,
+    completed_at
+)
+VALUES (
+    1,
+    'ポートフォリオのワイヤーを描く',
+    '',
+    'デザイン',
+    1,
+    NULL,
+    TRUE,
+    '2026-04-05 00:00:00'
+);
