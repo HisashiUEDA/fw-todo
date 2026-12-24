@@ -30,14 +30,16 @@ public class HomeController {
             @RequestParam(name = "keyword", defaultValue = "") String keyword,
             @RequestParam(name = "category", defaultValue = "") String category,
             @RequestParam(name = "order", defaultValue = "asc") String order,
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
             Model model) {
         if (!"desc".equals(order)) {
             order = "asc";
         }
-        model.addAttribute("todos", todoService.search(keyword, category, order));
+        model.addAttribute("todos", todoService.searchForList(keyword, category, order, showCompleted));
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", order);
+        model.addAttribute("showCompleted", showCompleted);
         return "todos";
     }
 

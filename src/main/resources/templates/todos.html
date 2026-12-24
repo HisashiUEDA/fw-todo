@@ -29,12 +29,16 @@
                     <option value="就職活動" th:selected="${category == '就職活動'}">就職活動</option>
                 </select>
             </div>
+            <label class="form-label">
+                <input type="checkbox" name="showCompleted" value="true" th:checked="${showCompleted}">
+                完了したものも表示する
+            </label>
             <input type="hidden" name="order" th:value="${order}">
             <button class="btn" type="submit">絞り込む</button>
         </form>
         <p>
-            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='asc')}">期限が近い順</a>
-            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='desc')}">期限が遠い順</a>
+            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='asc', showCompleted=${showCompleted})}">期限が近い順</a>
+            <a class="link" th:href="@{/todos(keyword=${keyword}, category=${category}, order='desc', showCompleted=${showCompleted})}">期限が遠い順</a>
         </p>
 
         <p th:if="${#lists.isEmpty(todos)}">まだ1件も登録されていません</p>

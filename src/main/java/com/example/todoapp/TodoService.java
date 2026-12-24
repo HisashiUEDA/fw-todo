@@ -22,7 +22,12 @@ public class TodoService {
 
     public List<Todo> search(
             String keyword, String category, String order, LocalDate from, LocalDate to) {
-        return todoMapper.search(keyword, category, order, from, to);
+        return todoMapper.search(keyword, category, order, from, to, null);
+    }
+
+    public List<Todo> searchForList(
+            String keyword, String category, String order, boolean includeCompleted) {
+        return todoMapper.search(keyword, category, order, null, null, includeCompleted);
     }
 
     public Todo findById(Long id) {
