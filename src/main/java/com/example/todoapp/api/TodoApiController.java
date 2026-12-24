@@ -1,6 +1,7 @@
 package com.example.todoapp.api;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -46,6 +49,52 @@ public class TodoApiController {
                 .stream()
                 .map(TodoDto::from)
                 .toList();
+    }
+
+    @GetMapping(value = "/api/todos.csv", produces = "text/csv; charset=UTF-8")
+    public ResponseEntity<byte[]> exportTodosCsv(
+            @RequestParam(name = "keyword", defaultValue = "") String keyword,
+            @RequestParam(name = "category", defaultValue = "") String category,
+            @RequestParam(name = "order", defaultValue = "asc") String order,
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
+            @RequestParam(name = "trash", defaultValue = "0") int trashFlag) {
+        if (!"desc".equals(order)) {
+            order = "asc";
+        }
+        boolean trash = trashFlag == 1;
+        StringBuilder csv = new StringBuilder("\uFEFF");
+        csv.append("やること,メモ,ジャンル,優先度,期限,状態\r\n");
+        for (Todo todo : todoService.searchForExport(
+                keyword, category, order, showCompleted, trash)) {
+            String priority = todo.getPriority() == 1 ? "高"
+                    : (todo.getPriority() == 2 ? "中" : "低");
+            String status = Boolean.TRUE.equals(todo.getCompleted())
+                    ? (todo.getCompletedAt() == null ? "完了"
+                            : "完了 " + todo.getCompletedAt().toLocalDate())
+                    : "未完了";
+            csv.append(csvCell(todo.getTitle())).append(',')
+                    .append(csvCell(todo.getDetail())).append(',')
+                    .append(csvCell(todo.getCategory())).append(',')
+                    .append(csvCell(priority)).append(',')
+                    .append(csvCell(todo.getDueDate() == null ? "" : todo.getDueDate().toString())).append(',')
+                    .append(csvCell(status)).append("\r\n");
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"todos.csv\"")
+                .body(csv.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String csvCell(String value) {
+        if (value == null) {
+            value = "";
+        }
+        String firstText = value.stripLeading();
+        if (firstText.startsWith("=") || firstText.startsWith("+")
+                || firstText.startsWith("-") || firstText.startsWith("@")) {
+            value = "'" + value;
+        }
+        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 
     @GetMapping("/api/todos/{id}")

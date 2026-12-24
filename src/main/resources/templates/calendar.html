@@ -93,6 +93,31 @@
                     cell.appendChild(more);
                 }
             }
+
+            try {
+                const weatherResponse = await fetch("/api/weather");
+                if (!weatherResponse.ok || weatherResponse.headers.has("X-Weather-Unavailable")) {
+                    return;
+                }
+                const weatherByDate = await weatherResponse.json();
+                for (const cell of dateCells) {
+                    const weather = weatherByDate[cell.dataset.date];
+                    if (weather) {
+                        const temperatures = [];
+                        if (Number.isFinite(weather.maxTemperature)) {
+                            temperatures.push(`最高 ${Math.round(weather.maxTemperature)}℃`);
+                        }
+                        if (Number.isFinite(weather.minTemperature)) {
+                            temperatures.push(`最低 ${Math.round(weather.minTemperature)}℃`);
+                        }
+                        const weatherLabel = document.createElement("div");
+                        weatherLabel.textContent = [weather.description, ...temperatures].join(" ");
+                        cell.appendChild(weatherLabel);
+                    }
+                }
+            } catch (error) {
+                // 天気を取得できなくても、カレンダーと予定は表示したままにします。
+            }
         }
 
         showTodosInCalendar();
