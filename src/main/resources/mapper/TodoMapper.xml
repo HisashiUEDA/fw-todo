@@ -11,6 +11,7 @@
                completed,
                completed_at,
                deleted_at,
+               pinned,
                created_at,
                updated_at
         FROM todos
@@ -35,7 +36,7 @@
                 <otherwise>AND deleted_at IS NULL</otherwise>
             </choose>
         </where>
-        ORDER BY due_date
+        ORDER BY pinned DESC, due_date
         <choose>
             <when test="order == 'desc'">DESC</when>
             <otherwise>ASC</otherwise>
@@ -76,6 +77,7 @@
                completed,
                completed_at,
                deleted_at,
+               pinned,
                created_at,
                updated_at
         FROM todos
@@ -93,6 +95,7 @@
                completed,
                completed_at,
                deleted_at,
+               pinned,
                created_at,
                updated_at
         FROM todos
@@ -130,5 +133,12 @@
         SET deleted_at = NULL
         WHERE id = #{id}
           AND deleted_at IS NOT NULL
+    </update>
+
+    <update id="togglePinned">
+        UPDATE todos
+        SET pinned = NOT pinned
+        WHERE id = #{id}
+          AND deleted_at IS NULL
     </update>
 </mapper>

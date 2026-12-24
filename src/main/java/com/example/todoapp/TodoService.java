@@ -85,4 +85,8 @@ public class TodoService {
         log.info("復元 id={}", id);
         return result;
     }
+
+    public int togglePinned(Long id) {
+        return todoMapper.togglePinned(id);
+    }
 }

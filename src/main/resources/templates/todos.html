@@ -72,10 +72,20 @@
                         <form th:if="${trash}" th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post">
                             <button class="btn sub" type="submit">戻す</button>
                         </form>
-                        <span th:unless="${trash}">
+                        <div th:unless="${trash}">
                             <a class="link" th:href="@{/todos/{id}/edit(id=${todo.id})}">編集</a>
                             <a class="link" th:href="@{/todos/{id}/delete(id=${todo.id})}">削除</a>
-                        </span>
+                            <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="category" th:value="${category}">
+                                <input type="hidden" name="order" th:value="${order}">
+                                <input type="hidden" name="showCompleted" th:value="${showCompleted}">
+                                <input type="hidden" name="page" th:value="${page}">
+                                <input type="hidden" name="trash" th:value="${trash ? 1 : 0}">
+                                <button class="btn sub" type="submit"
+                                    th:text="${todo.pinned ? '★ 印を外す' : '☆ 印を付ける'}">☆ 印を付ける</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             </tbody>
