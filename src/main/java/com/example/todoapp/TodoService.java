@@ -34,6 +34,12 @@ public class TodoService {
                 keyword, category, order, null, null, includeCompleted, pageSize, offset, trash);
     }
 
+    public List<Todo> searchForExport(
+            String keyword, String category, String order, boolean includeCompleted, boolean trash) {
+        return todoMapper.search(
+                keyword, category, order, null, null, includeCompleted, null, null, trash);
+    }
+
     public int countForList(String keyword, String category, boolean includeCompleted, boolean trash) {
         return todoMapper.countForList(keyword, category, includeCompleted, trash);
     }
